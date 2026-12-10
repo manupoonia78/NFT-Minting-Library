@@ -1,65 +1,83 @@
-# NFT Minting Library by Manu
+<!-- README crafted with an animated SVG kit: pure SVG + CSS, no JavaScript, so it renders on GitHub. -->
+<div align="center">
 
-This project creates a smart contract and then deploys it to Rinkeby public testnet.
-NFT's can then be minted by sending transaction to the deployed smart contract.
+<a href="https://manupoonia78.github.io/#NFT-Minting-Library"><img src=".github/assets/banner.svg" width="100%" alt="NFT Minting Library: Image → IPFS → ERC-721. Mint NFTs with one script."></a>
 
-Find the NFT's on Opensea testnet:
+<br>
 
-https://testnets.opensea.io/assets/0x1e9930Bc5f39dE0515BeC52612bc4510F7B236C0/1
+  <a href="#-quick-start"><img src=".github/assets/btn-start.svg" height="48" alt="Mint your first NFT"></a>
+  <a href="#-how-it-works"><img src=".github/assets/btn-how.svg" height="48" alt="How it works"></a>
 
-https://testnets.opensea.io/assets/0xD6c24c9A49271bFe5a04B00363EB521a02768bA1/1
+<br><br>
 
-<img width="1332" alt="Screenshot 2021-09-05 at 8 44 23 PM" src="https://user-images.githubusercontent.com/4893002/132132564-b0fb8524-3035-4e61-85db-17e5fda1fad6.png">
+<img src="https://img.shields.io/github/languages/top/manupoonia78/NFT-Minting-Library?style=flat-square&color=8B5CF6&labelColor=0B1118" alt="Top language">
+<img src="https://img.shields.io/github/last-commit/manupoonia78/NFT-Minting-Library?style=flat-square&color=8B5CF6&labelColor=0B1118" alt="Last commit">
+<img src="https://img.shields.io/github/stars/manupoonia78/NFT-Minting-Library?style=flat-square&color=8B5CF6&labelColor=0B1118" alt="Stars">
+<img src="https://img.shields.io/github/license/manupoonia78/NFT-Minting-Library?style=flat-square&color=8B5CF6&labelColor=0B1118" alt="License">
 
+</div>
 
-### Dependencies:
-* `NodeJS`   
-https://nodejs.org/en/download/
-* `Ganache UI`  
-https://www.trufflesuite.com/ganache
+<h3 align="center">Drop an image in a folder. Run one script. Get an ERC-721 token on chain, viewable on OpenSea.</h3>
 
-(Ganache UI is not required in case you want to work with ganache-cli)
+## 🧭 How it works
 
-### Usage:
-1. Clone the repo and run npm install.  
-`git clone https://github.com/manupoonia78/NFT-Minting-Library.git && cd NFT-Minting-Library && npm install`
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#0B1118','primaryTextColor':'#F0F6FC','primaryBorderColor':'#8B5CF6','secondaryColor':'#111A24','tertiaryColor':'#0B1118','lineColor':'#60A5FA','textColor':'#8B949E','fontFamily':'ui-monospace,SFMono-Regular,Menlo,monospace','fontSize':'14px','clusterBkg':'#0B111800','clusterBorder':'#8B5CF6','edgeLabelBackground':'#0B1118'}}}%%
+flowchart LR
+  I["🖼️ Image in assets/"] --> P["Pin to IPFS<br/>via Pinata"]
+  P --> M["Build metadata JSON<br/>name · description · image CID"]
+  M --> P2["Pin metadata<br/>to IPFS"]
+  P2 --> T["claimItem(tokenURI)<br/>ArtCollectible.sol"]
+  T --> O["🌊 Token on OpenSea"]
+```
 
-2. Put image file that you want to convert into an NFT under assets folder.
+- **Contract:** `ArtCollectible.sol`, an OpenZeppelin ERC-721 (`ARTC`). `claimItem(tokenURI)` safe-mints the next auto-incremented token ID to the caller; only the owner can change the base URI.
+- **Tooling:** Truffle compiles and migrates; `HDWalletProvider` signs with your wallet mnemonic.
+- **Storage:** images and metadata live on IPFS through Pinata, so the token points at content-addressed files.
 
-3. Create a account in Pinata (https://www.pinata.cloud/) and create an API Key.    
-   Click on top right profile picture -> API Keys -> New Key    
-   Note down The API Key and API Key Secret and update in .env file.
+> [!NOTE]
+> The original deployments used the Rinkeby testnet, which has since been shut down. Point `truffle-config.js` at a current testnet such as Sepolia to try it today.
 
-4. Update the name of your image file in `assets` folder.    
-   Update `filePath` with your image filepath.    
-   Run  `node scripts/runScript` command.    
-   This will call Pinata API's and will upload file to IPFS and a new file will be created in `data` folder `ipfsHash.json` and the 
-   Pinata response containing the `ipfsHash` will be populated in that file.
+## 🚀 Quick start
 
-5. Now create a metadata.json file with the details about your NFT. For Reference checkout data/metadata.json file .
-   Update `filePath` with your metadata filepath.
-   Again Run  `node scripts/runScript` command.
-   This will call Pinata API's and will upload metadata file to IPFS and the Pinata response containing the `ipfsHash` will be again populated in `ipfsHash.json`  file.
+```bash
+git clone https://github.com/manupoonia78/NFT-Minting-Library.git && cd NFT-Minting-Library
+npm install
+```
 
-6. Install latest solidity version by running `npm install solc` and Dont forget to update this solidity version in truffle-config.
+1. Put the image you want to mint in `assets/` and set `filePath` to it.
+2. Create a [Pinata](https://www.pinata.cloud/) API key, then add the key, secret and your wallet `MNEMONIC` to `.env`.
+3. Run Ganache (UI or `ganache-cli`) for a local chain, or configure a testnet RPC.
+4. Deploy and mint:
 
-7. Update Rinkeby test network details in `truffle-config.js` .  
-   Update your account mnemonic in `.env` file.  
-   Now run `truffle console --network rinkeby` to connect to Rinkeby Public test network.  
-   Run `migrate` command to deploy the contract on Rinkeby testnet.  
-   Run `let art = await ArtCollectible.deployed()`.    
-   Run `await art.claimItem('https://ipfs.io/ipfs/QmREBUVuoeX39eB9KiQjp25RFr2dhYF6zawpYXq1UPJXEz')`   
-   Pass the correct metadata file IPFS address to claimItem.  
-   Run `art.address` to get contract address.  
+```bash
+truffle migrate
+node scripts/runScript
+```
 
-8. Checkout your NFT on 
-  `https://testnets.opensea.io/assets/contract_address/tokenId`.   
-   You can also verify your metadata using on https://rinkeby-api.opensea.io/asset/contract_address/tokenId/validate     
-   eg: https://rinkeby-api.opensea.io/asset/0x1e9930Bc5f39dE0515BeC52612bc4510F7B236C0/1/validate
-  
+<details>
+<summary><b>🗂️ What's inside</b></summary>
+<br>
 
+| Path | Role |
+|---|---|
+| `contracts/ArtCollectible.sol` | ERC-721 contract |
+| `migrations/` | Truffle deploy scripts |
+| `scripts/pinFileToIPFS.js`, `scripts/ipfsHelper.js` | Pinata uploads for the image and metadata |
+| `data/metadata.json` | Metadata template |
+| `build/contracts/` | Compiled ABIs |
 
+</details>
 
+**License:** [MIT](LICENSE).
 
+---
 
+<div align="center">
 
+<a href="https://manupoonia78.github.io/"><img src=".github/assets/btn-portfolio.svg" height="48" alt="Interactive portfolio"></a>
+<a href="https://github.com/manupoonia78"><img src=".github/assets/btn-more.svg" height="48" alt="More projects"></a>
+
+<sub>Made by <a href="https://github.com/manupoonia78">Manu</a>. Explore every project in the <a href="https://manupoonia78.github.io/">interactive portfolio</a>.</sub>
+
+</div>
